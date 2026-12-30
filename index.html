@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Contenedores en FKOP</title>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
     :root {
       --azul-metalico: #0f1c2e;
@@ -561,6 +562,7 @@
     let accionAlCerrarAviso=null, ultimoCroquisExportable=null, mostrarSeccionEnviados=false, filtroSolo100=false, carpetasColapsadas={};
     let filtroPatio='Todos', filtroZona='Todas', filtroNivel='Todos', filtroProyecto='Todos', textoBusqueda='', tabEquipoActual='supervisores';
     let tarimasBorrador={form:[],carga:[]}, editandoTarimaIdx={form:-1,carga:-1}, otsBorrador={form:[],carga:[]};
+    let relojTimerId = null;
 
     const esc = v => String(v??'').replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
     const escJs = v => String(v??'').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\r/g,'\\r').replace(/\n/g,'\\n');
@@ -603,8 +605,14 @@
     function cerrarAvisoApp(run=true){ document.getElementById('modalAvisoApp').classList.remove('active'); const fn=accionAlCerrarAviso; accionAlCerrarAviso=null; if(run&&fn)fn(); forzarRepintadoModales(); }
     function alternarVisibilidadPassword(inpId){ const i=document.getElementById(inpId); if(i) i.type=i.type==='password'?'text':'password'; }
 
-    function actualizarRelojHeader(){ const a=new Date(); document.getElementById('headerLiveTime').innerText=a.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true}); document.getElementById('headerLiveDate').innerText=a.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long',year:'numeric'}); }
-    setInterval(actualizarRelojHeader,1000);
+    function actualizarRelojHeader(){
+      const timeEl = document.getElementById('headerLiveTime');
+      const dateEl = document.getElementById('headerLiveDate');
+      if (!timeEl || !dateEl) return;
+      const a = new Date();
+      timeEl.textContent = a.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true});
+      dateEl.textContent = a.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+    }
 
     function actualizarIndicadoresRed(){
       const on=estaEnLinea(), btn=document.getElementById('netFloatingBtn'), lbl=document.getElementById('netFloatingLabel'), pill=document.getElementById('syncPill');
@@ -1038,7 +1046,25 @@
     }
 
     ['form','carga'].forEach(p=>['Numero','Lado','Largo','Ancho','Peso','PesoUnidad','Nota'].forEach(c=>{const el=document.getElementById(`${p}Tarima${c}`);if(el){el.addEventListener('input',()=>recalcularPorcentajeTarimas(p));el.addEventListener('change',()=>recalcularPorcentajeTarimas(p));}}));
-    (function(){ normalizarColeccionProyectos(); actualizarRelojHeader(); actualizarBarraSesion(); actualizarIndicadoresRed(); actualizarEtiquetaColor(); poblarSelectDisciplinas('formOtDisciplinaSelect'); poblarSelectDisciplinas('cargaOtDisciplinaSelect'); renderizarTodo(); })();
+
+    function iniciarAppFkop(){
+      normalizarColeccionProyectos();
+      actualizarRelojHeader();
+      actualizarBarraSesion();
+      actualizarIndicadoresRed();
+      actualizarEtiquetaColor();
+      poblarSelectDisciplinas('formOtDisciplinaSelect');
+      poblarSelectDisciplinas('cargaOtDisciplinaSelect');
+      renderizarTodo();
+      if(relojTimerId) clearInterval(relojTimerId);
+      relojTimerId = setInterval(actualizarRelojHeader, 1000);
+    }
+
+    if(document.readyState === 'loading'){
+      document.addEventListener('DOMContentLoaded', iniciarAppFkop);
+    } else {
+      iniciarAppFkop();
+    }
   </script>
 </body>
 </html>
