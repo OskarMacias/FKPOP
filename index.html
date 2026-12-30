@@ -22,13 +22,35 @@
     body { font-family: system-ui, -apple-system, sans-serif; background: #f1f5f9; color: var(--text-dark); padding-bottom: 5rem; }
     .main-header { background: linear-gradient(135deg, #0f1c2e 0%, #18283b 100%); color: #fff; padding: 0.85rem 1rem; }
     .header-left-cluster, .header-right-cluster { max-width: 580px; margin: 0 auto; }
-    .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 0.65rem; }
-    .brand-logo-wrap { position: relative; width: 42px; height: 32px; display: flex; align-items: center; justify-content: center; }
+    .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 0.35rem; }
+    .brand-logo-wrap { position: relative; width: 42px; height: 32px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .brand-logo-img { width: 42px; height: 32px; object-fit: contain; border-radius: 6px; }
     .brand-fallback-icon { display: none; align-items: center; justify-content: center; }
     .brand-text h1 { font-size: 1.05rem; font-weight: 800; }
     .subtitle { font-size: 0.68rem; color: #7dd3fc; font-weight: 600; }
-    .header-datetime-box { display: flex; justify-content: space-between; font-size: 0.72rem; color: #cbd5e1; margin-bottom: 0.55rem; flex-wrap: wrap; gap: 4px; }
+
+    /* Hora y fecha apiladas a la derecha, igual que en la captura */
+    .header-datetime-box {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 2px;
+      margin-bottom: 0.65rem;
+      line-height: 1.2;
+    }
+    .header-time {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+    }
+    .header-date {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+
     .header-actions-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 0.65rem; }
     .btn-acceso-resaltado, .btn-excel-resaltado { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(125,211,252,0.45); border-radius: 9px; padding: 6px 10px; font-size: 0.74rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
     .btn-acceso-resaltado.logged { background: #16a34a; border-color: #86efac; }
@@ -301,7 +323,10 @@
       </div>
     </div>
     <div class="header-right-cluster">
-      <div class="header-datetime-box"><span class="header-time" id="headerLiveTime">00:00:00 a. m.</span><span class="header-date" id="headerLiveDate">Cargando fecha...</span></div>
+      <div class="header-datetime-box">
+        <span class="header-time" id="headerLiveTime">00:00:00 a. m.</span>
+        <span class="header-date" id="headerLiveDate">Cargando fecha...</span>
+      </div>
       <div class="header-actions-bar">
         <button type="button" class="btn-acceso-resaltado" onclick="abrirModalProyectos()">🏗️ Proyectos</button>
         <button type="button" class="btn-acceso-resaltado" onclick="abrirModalEquipo()">👷🏻 Equipo</button>
@@ -605,13 +630,22 @@
     function cerrarAvisoApp(run=true){ document.getElementById('modalAvisoApp').classList.remove('active'); const fn=accionAlCerrarAviso; accionAlCerrarAviso=null; if(run&&fn)fn(); forzarRepintadoModales(); }
     function alternarVisibilidadPassword(inpId){ const i=document.getElementById(inpId); if(i) i.type=i.type==='password'?'text':'password'; }
 
+    function capitalizarPalabras(txt){
+      return String(txt||'').replace(/\b([a-záéíóúñ]+)/gi, (m, p) => {
+        const low = p.toLowerCase();
+        if (low === 'de') return 'De';
+        return low.charAt(0).toUpperCase() + low.slice(1);
+      });
+    }
+
     function actualizarRelojHeader(){
       const timeEl = document.getElementById('headerLiveTime');
       const dateEl = document.getElementById('headerLiveDate');
       if (!timeEl || !dateEl) return;
       const a = new Date();
       timeEl.textContent = a.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true});
-      dateEl.textContent = a.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+      const fechaRaw = a.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+      dateEl.textContent = capitalizarPalabras(fechaRaw);
     }
 
     function actualizarIndicadoresRed(){
